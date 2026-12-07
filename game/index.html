@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PELAGIS DRIFT · Orbital &amp; Surface Survey</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080c16'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23e8b857' stroke-width='2'/%3E%3Cpolygon points='24,16 12,10 14,16 12,22' fill='%23f2ead7'/%3E%3Ccircle cx='17' cy='16' r='2' fill='%233fd2c7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" data-screen="title">
+    <canvas id="game-canvas" aria-label="Pelagis Drift star system viewport"></canvas>
+
+    <!-- Live Top Telemetry Strip -->
+    <header id="hud-top" class="hud-top" hidden>
+      <div class="hud-brand">
+        <span class="brand-mark">PELAGIS DRIFT</span>
+        <span id="hud-mode-badge" class="mode-badge">ORBIT · SECTOR-4092</span>
+      </div>
+
+      <div class="telemetry-group">
+        <div id="meter-fuel" class="meter">
+          <div class="meter-head"><span>FUEL</span><strong id="val-fuel">100%</strong></div>
+          <div class="meter-track"><div id="bar-fuel" class="meter-fill fill-gold" style="width:100%"></div></div>
+        </div>
+        <div id="meter-cycle" class="meter">
+          <div class="meter-head"><span>CYCLES</span><strong id="val-cycle">12.0</strong></div>
+          <div class="meter-track"><div id="bar-cycle" class="meter-fill fill-teal" style="width:100%"></div></div>
+        </div>
+        <div id="meter-hull" class="meter">
+          <div class="meter-head"><span>HULL</span><strong id="val-hull">100%</strong></div>
+          <div class="meter-track"><div id="bar-hull" class="meter-fill fill-sage" style="width:100%"></div></div>
+        </div>
+      </div>
+
+      <div class="score-cluster">
+        <div class="stat-pill">
+          <span class="stat-label">DATA</span>
+          <strong id="val-data" class="stat-num gold">0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">SITES</span>
+          <strong id="val-sites" class="stat-num">0/6</strong>
+        </div>
+        <button id="btn-mute" class="btn-ghost" type="button" aria-pressed="false">SOUND: ON [M]</button>
+      </div>
+    </header>
+
+    <!-- Status Toast -->
+    <div id="hud-toast" class="hud-toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Docked Right Field Log Rail (orbit view) -->
+    <aside id="field-log-rail" class="field-log-rail" hidden aria-label="Expedition Field Log">
+      <div class="rail-header">
+        <h2>FIELD LOG</h2>
+        <span id="field-log-count" class="rail-sub">0/6 SITES · 0/9 CORES</span>
+      </div>
+      <div class="rail-upgrades">
+        <div class="rail-label">SHIP MODULES</div>
+        <div id="upgrade-chips" class="chip-row">
+          <span class="chip chip-empty">No modules fitted</span>
+        </div>
+      </div>
+      <div id="field-log-list" class="field-log-list"></div>
+      <div class="rail-footer">
+        Return to <strong>Orrery Relay</strong> before Cycle 0.0 for <strong>+25%</strong> extraction bonus.
+      </div>
+    </aside>
+
+    <!-- Bottom-Left Circular Brass Minimap -->
+    <div id="minimap-wrap" class="minimap-wrap" hidden>
+      <canvas id="minimap-canvas" width="158" height="158" aria-label="System star chart minimap"></canvas>
+      <span class="minimap-caption">STAR CHART</span>
+    </div>
+
+    <!-- Orbit Bottom Controls & Contextual Action Bar -->
+    <footer id="orbit-bottom-bar" class="bottom-bar" hidden>
+      <div class="bar-left">
+        <span class="vel-readout">VEL <strong id="val-speed">0 m/s</strong></span>
+        <span class="key-hint"><strong>WASD</strong> / Drag: Fly</span>
+        <span class="key-hint"><strong>S</strong>: Brake</span>
+        <span class="key-hint"><strong>Scroll / Q·Z</strong>: Zoom</span>
+      </div>
+      <div class="bar-actions">
+        <button id="btn-context-action" class="btn-action" type="button" hidden></button>
+        <button id="btn-beacon-end" class="btn-danger" type="button" hidden>SIGNAL RECOVERY (END RUN)</button>
+        <button id="btn-scan" class="btn-teal" type="button">PULSE LIDAR [SPACE]</button>
+        <div class="zoom-pair">
+          <button id="btn-zoom-out" class="btn-icon" type="button" aria-label="Zoom out">-</button>
+          <button id="btn-zoom-in" class="btn-icon" type="button" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Surface Rover Bottom Bar -->
+    <footer id="surface-bottom-bar" class="bottom-bar surface-bar" hidden>
+      <div class="bar-left">
+        <span id="surf-planet-name" class="surf-title">GLACIES-9 · MOTH-6 ROVER</span>
+        <span id="surf-samples" class="surf-pill">CORES 0/3</span>
+        <span id="surf-battery" class="surf-pill">JETS 100%</span>
+        <span class="key-hint desktop-only"><strong>A/D</strong> Drive · <strong>W</strong> Jump-Jets · <strong>Hold Space</strong> Drill</span>
+      </div>
+      <div class="bar-actions">
+        <div class="touch-drive">
+          <button id="btn-rover-left" class="btn-icon" type="button" aria-label="Drive left">&lt;</button>
+          <button id="btn-rover-jump" class="btn-icon" type="button" aria-label="Jump jets">^</button>
+          <button id="btn-rover-right" class="btn-icon" type="button" aria-label="Drive right">&gt;</button>
+        </div>
+        <button id="btn-surface-drill" class="btn-action" type="button" data-tone="gold">DRIVE NEAR ANOMALY TO DRILL</button>
+        <button id="btn-surface-launch" class="btn-teal" type="button">LAUNCH TO ORBIT [L]</button>
+      </div>
+    </footer>
+
+    <!-- Title Screen Overlay (over live animated solar system) -->
+    <section id="title-overlay" class="title-overlay" aria-label="Pelagis Drift title screen">
+      <div class="title-card">
+        <div class="title-eyebrow">DEEP-SPACE SURVEY VESSEL · SSV ASTROLABE IV</div>
+        <h1 class="title-heading">PELAGIS DRIFT</h1>
+        <p class="title-lead">
+          Pilot an orbital cartography ship across the flaring Sol-Pelagis system. Ride planetary
+          gravity wells, pulse LIDAR to uncover hidden signals, deploy the MOTH-6 rover onto alien
+          surfaces, and dock back at Orrery Relay before the flare window closes.
+        </p>
+
+        <div class="loop-grid">
+          <div class="loop-step">
+            <span class="step-num">01</span>
+            <div>
+              <strong>DRIFT &amp; SLINGSHOT</strong>
+              <p>Follow the teal trajectory curve. Skim comet tails and icy asteroids for fuel.</p>
+            </div>
+          </div>
+          <div class="loop-step">
+            <span class="step-num">02</span>
+            <div>
+              <strong>SCAN &amp; LAND</strong>
+              <p>Pulse LIDAR to echo anomalies. Deploy MOTH-6 on Cinder-V, Glacies-9, and Verdant-K.</p>
+            </div>
+          </div>
+          <div class="loop-step">
+            <span class="step-num">03</span>
+            <div>
+              <strong>CHOOSE &amp; EXTRACT</strong>
+              <p>Pick between fuel reserves, ship upgrades, or deep-rim coordinates. Dock for +25%.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="title-controls">
+          <span><b>WASD / Arrows</b> or <b>Drag</b> to fly</span>
+          <span><b>Space</b> LIDAR ping / Rover drill</span>
+          <span><b>E</b> Land rover / Dock</span>
+          <span><b>1 / 2</b> Log decision</span>
+        </div>
+
+        <div class="title-cta-row">
+          <button id="btn-launch" class="btn-primary" type="button">LAUNCH EXPEDITION</button>
+          <div class="seed-picker" aria-label="Star sector seed">
+            <button id="btn-seed-prev" class="btn-icon" type="button" aria-label="Previous sector">&lt;</button>
+            <span id="title-seed-val">SECTOR-4092</span>
+            <button id="btn-seed-next" class="btn-icon" type="button" aria-label="Next sector">&gt;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="title-legend" aria-hidden="true">
+        <div><span class="dot dot-gold"></span> 6 Survey Sites (1 Hidden)</div>
+        <div><span class="dot dot-teal"></span> 3 Landable Rover Biomes</div>
+        <div><span class="dot dot-coral"></span> 12.0 Solar Cycles</div>
+      </div>
+    </section>
+
+    <!-- Branching Discovery Decision Card -->
+    <section id="discovery-overlay" class="discovery-overlay" role="dialog" aria-modal="true" aria-labelledby="disc-title" hidden>
+      <div class="discovery-card">
+        <div class="disc-top">
+          <div id="disc-icon" class="disc-icon"></div>
+          <div>
+            <div id="disc-code" class="disc-code">ICE-03 · GLACIES-9 · MID BELT</div>
+            <h2 id="disc-title" class="disc-title">Cryo-Obelisk Beta</h2>
+          </div>
+        </div>
+        <p id="disc-lore" class="disc-lore"></p>
+        <div class="choice-prompt">CHOOSE EXPEDITION PROTOCOL</div>
+        <div class="choice-grid">
+          <button id="btn-choice-0" class="choice-btn" type="button">
+            <span class="choice-key">1</span>
+            <span class="choice-copy">
+              <strong class="choice-label"></strong>
+              <span class="choice-effect"></span>
+            </span>
+          </button>
+          <button id="btn-choice-1" class="choice-btn is-alt" type="button">
+            <span class="choice-key">2</span>
+            <span class="choice-copy">
+              <strong class="choice-label"></strong>
+              <span class="choice-effect"></span>
+            </span>
+          </button>
+        </div>
+        <div id="disc-surface-note" class="disc-note" hidden></div>
+      </div>
+    </section>
+
+    <!-- Expedition Debrief & Route Atlas -->
+    <section id="debrief-overlay" class="debrief-overlay" aria-label="Expedition debrief atlas" hidden>
+      <div class="debrief-shell">
+        <div class="debrief-header">
+          <div>
+            <div id="debrief-status-tag" class="debrief-tag is-safe">EXPEDITION ARCHIVED · SAFE EXTRACTION</div>
+            <h2 class="debrief-heading">SURVEY ATLAS &amp; DEBRIEF</h2>
+            <p id="debrief-reason" class="debrief-reason">Safe Extraction at Orrery Relay</p>
+          </div>
+          <div class="rank-seal">
+            <span id="debrief-grade" class="rank-grade">A</span>
+            <div>
+              <div class="rank-kicker">CITATION</div>
+              <div id="debrief-rank" class="rank-title">Master Navigator</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="debrief-body">
+          <div class="debrief-left">
+            <div class="atlas-frame">
+              <canvas id="debrief-map" width="310" height="310" aria-label="Recorded expedition route atlas"></canvas>
+              <div class="atlas-legend">
+                <span><i class="dot dot-gold"></i> Flight Trace</span>
+                <span><i class="dot dot-sage"></i> Surveyed</span>
+                <span><i class="dot dot-teal"></i> Uncharted</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="debrief-right">
+            <div class="score-breakdown">
+              <div class="score-hero">
+                <span>TOTAL EXPEDITION SCORE</span>
+                <strong id="debrief-total">0</strong>
+              </div>
+              <div class="score-lines">
+                <div><span>Field Log Data</span><strong id="debrief-base">0 DATA</strong></div>
+                <div><span>Safe Return Bonus</span><strong id="debrief-bonus">0</strong></div>
+                <div><span>Reserve Fuel Bonus</span><strong id="debrief-fuel-bonus">0</strong></div>
+              </div>
+            </div>
+
+            <div class="debrief-stats">
+              <div><span>SITES</span><strong id="stat-sites">0/6</strong></div>
+              <div><span>CORES</span><strong id="stat-cores">0/9</strong></div>
+              <div><span>FUEL</span><strong id="stat-fuel">0%</strong></div>
+              <div><span>CYCLES LEFT</span><strong id="stat-cycles">0.0</strong></div>
+              <div><span>HULL</span><strong id="stat-hull">0%</strong></div>
+              <div><span>DISTANCE</span><strong id="stat-dist">0u</strong></div>
+            </div>
+
+            <div class="debrief-section-label">FITTED MODULES</div>
+            <div id="debrief-upgrades" class="chip-row"></div>
+
+            <div class="debrief-section-label">SPECIMEN CATALOG</div>
+            <div id="debrief-catalog" class="catalog-grid"></div>
+          </div>
+        </div>
+
+        <div class="debrief-footer">
+          <button id="btn-new-seed" class="btn-primary" type="button">NEW SECTOR SEED [ENTER]</button>
+          <button id="btn-replay-seed" class="btn-teal" type="button">REPLAY THIS SECTOR [R]</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
