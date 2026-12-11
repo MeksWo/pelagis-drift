@@ -1,22 +1,60 @@
-# PELAGIS DRIFT
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/header-light.svg" />
+  <img src="assets/header-dark.svg" alt="PELAGIS DRIFT" width="100%" />
+</picture>
 
-**Offline 2D orbital and planetary surface space exploration game** built with vanilla HTML5 Canvas2D, ES modules, and procedural Web Audio. Zero external dependencies.
+<p align="center">
+  <a href="https://mekswo.github.io/pelagis-drift/"><img src="https://img.shields.io/badge/Play_Online-mekswo.github.io-0E3462?style=flat-square" alt="Play Online" /></a>
+  <img src="https://img.shields.io/badge/Engine-HTML5_Canvas2D-1D63B0?style=flat-square" alt="HTML5 Canvas2D" />
+  <img src="https://img.shields.io/badge/Audio-Procedural_Web_Audio-2B77C6?style=flat-square" alt="Procedural Web Audio" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4A6A8A?style=flat-square" alt="MIT License" /></a>
+</p>
 
-**Play online:** https://mekswo.github.io/pelagis-drift/
+<p align="center">
+  <a href="#overview">Overview</a> &nbsp;·&nbsp;
+  <a href="#controls">Controls</a> &nbsp;·&nbsp;
+  <a href="#gallery">Gallery</a> &nbsp;·&nbsp;
+  <a href="#run-locally">Run Locally</a> &nbsp;·&nbsp;
+  <a href="#origin">Origin</a>
+</p>
 
-![PELAGIS DRIFT orbital flight](./screenshots/1-cover.jpg)
+**Offline 2D orbital and planetary surface space exploration game** built with vanilla HTML5 Canvas2D, ES modules, and procedural Web Audio — zero external dependencies.
+
+<p align="center">
+  <a href="https://mekswo.github.io/pelagis-drift/">
+    <img src="./screenshots/1-cover.jpg" alt="PELAGIS DRIFT orbital flight" width="100%" />
+  </a>
+</p>
 
 ## Overview
 
-Pilot **SSV Astrolabe IV** across the flaring **Sol-Pelagis** star system before the 12.0 Solar Cycle flare window closes:
+Pilot **SSV Astrolabe IV** across the flaring **Sol-Pelagis** star system before the 12.0 Solar Cycle flare window closes.
 
-- **Newtonian Orbital Flight & Gravity Wells:** Burn thrust, brake with retro jets, follow the live curved teal gravity-slingshot prediction arc, and skim comet tails or icy asteroids for propellant.
-- **Harmonic LIDAR Scanning:** Pulse radial scan waves to reveal hidden deep-rim anomalies (`Aurelia Vault`) and hold orbit to lock on.
-- **Playable MOTH-6 Surface Rover:** Deploy onto **Cinder-V**, **Glacies-9**, and **Verdant-K** to drive 6-wheel terraced terrain, hop chasms with jump-jets, and fire the survey laser to drill core samples.
-- **Branching Expedition Protocols:** Choose between fuel/hull recovery, permanent ship modules (`Kepler Nozzle`, `Aether Scoop`, `Harmonic Array`, `Basalt Plating`), or deep-rim vault bearings.
-- **Safe Extraction & Route Atlas:** Return and dock at **Orrery Relay** before Cycle 0.0 to bank your Field Log with a **+25% Safe Return Bonus** and review your full recorded dotted flight trace.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Newtonian Orbital Flight &amp; Gravity Wells</strong><br />
+      Burn thrust, brake with retro jets, follow the live curved gravity-slingshot prediction arc, and skim comet tails or icy asteroids to scoop propellant.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Harmonic LIDAR Scanning</strong><br />
+      Pulse radial scan waves to uncover hidden deep-rim anomalies (<code>Aurelia Vault</code>) and hold stable orbit to lock on.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Playable MOTH-6 Surface Rover</strong><br />
+      Land on <strong>Cinder-V</strong>, <strong>Glacies-9</strong>, and <strong>Verdant-K</strong> to drive 6-wheel terraced terrain, hop chasms with jump-jets, and fire the survey laser to drill core samples.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Ship Upgrades &amp; Safe Extraction</strong><br />
+      Pick permanent ship modules (<code>Kepler Nozzle</code>, <code>Aether Scoop</code>, <code>Harmonic Array</code>, <code>Basalt Plating</code>) and dock back at <strong>Orrery Relay</strong> before Cycle 0.0 for a <strong>+25% Safe Return Bonus</strong> and full flight-trace debrief atlas.
+    </td>
+  </tr>
+</table>
 
-### Controls
+## Controls
 
 | Context | Input | Action |
 | :--- | :--- | :--- |
@@ -29,6 +67,12 @@ Pilot **SSV Astrolabe IV** across the flaring **Sol-Pelagis** star system before
 | **Surface** | `L` or `Esc` | Launch back to orbit |
 | **Modals / Audio** | `1` / `2`, `M`, `R`, `Enter` | Pick protocol choice, toggle sound, replay / new sector seed |
 
+## Gallery
+
+| Title Screen | MOTH-6 Surface Rover & Decision | Safe Extraction Debrief Atlas |
+| :---: | :---: | :---: |
+| ![Title screen](./screenshots/2-start.jpg) | ![Surface rover](./screenshots/3-surface.jpg) | ![Debrief atlas](./screenshots/4-debrief.jpg) |
+
 ## Run Locally
 
 Because the game uses ES modules (`<script type="module">`), serve the `game/` directory with any static server:
@@ -39,7 +83,8 @@ python -m http.server 8080 --directory game
 
 Then open `http://localhost:8080` in your browser.
 
-## Project Structure
+<details>
+<summary><strong>Project Structure</strong></summary>
 
 ```text
 game/
@@ -59,21 +104,19 @@ game/
     input.js             # Unified keyboard, pointer drag, wheel, and touch controls
     audio.js             # Procedural Web Audio synthesizer (thrusters, sonar, drill, chimes)
     rng.js               # Seeded PRNG and 2D fBM noise helpers
-screenshots/             # 1280x800 verified captures from Chrome playtest
+screenshots/             # 1280x800 gameplay screenshots
 main.ts                  # make.fun deterministic dossier entrypoint (Node 22+)
 vendor/                  # make.fun dossier library
 ```
 
-## Gallery
-
-| Title Screen | MOTH-6 Surface Rover & Decision | Safe Extraction Debrief Atlas |
-| :---: | :---: | :---: |
-| ![Title screen](./screenshots/2-start.jpg) | ![Surface rover](./screenshots/3-surface.jpg) | ![Debrief atlas](./screenshots/4-debrief.jpg) |
+</details>
 
 ## Origin
 
 Original entry built for the `make.fun` space exploration game bounty (`best-space-exploration-game-20261204-1200`), finishing **#1,000 / 17,015** (top 5.9%, score `627,530`). The original bounty anchor and submission commits are preserved in git history (`5955d4a`).
 
-## License
+---
 
-[MIT](./LICENSE)
+<p align="center">
+  <sub><a href="./LICENSE">MIT License</a> · <a href="https://github.com/MeksWo">github.com/MeksWo</a></sub>
+</p>
